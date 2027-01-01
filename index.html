@@ -1521,9 +1521,137 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     pointer-events: none;
     z-index: 200;
   }
+
+  /* 生日暗号解锁层 */
+  #passcode-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(74, 55, 40, 0.12) 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  #passcode-gate.unlocking {
+    opacity: 0;
+    transform: scale(1.03);
+    pointer-events: none;
+  }
+  .gate-card {
+    width: 100%;
+    max-width: 340px;
+    background: var(--card);
+    border: 3px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 8px 0 rgba(74, 55, 40, 0.14);
+    padding: 28px 22px 24px;
+    text-align: center;
+  }
+  .gate-card.shake {
+    animation: gateShake 0.36s ease;
+  }
+  @keyframes gateShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .gate-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--yellow);
+    border: 2px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .gate-title {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .gate-sub {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .gate-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2.5px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    text-align: center;
+    color: var(--ink);
+    outline: none;
+    margin-bottom: 12px;
+    transition: box-shadow 0.15s ease;
+  }
+  .gate-input:focus {
+    box-shadow: 0 0 0 4px rgba(244, 162, 97, 0.3);
+  }
+  .gate-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2.5px solid var(--border);
+    border-radius: 14px;
+    background: var(--pink);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(74, 55, 40, 0.2);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .gate-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(74, 55, 40, 0.2);
+  }
+  .gate-error {
+    min-height: 20px;
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: #d64545;
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
+
+<!-- 生日暗号解锁层 -->
+<div id="passcode-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-card" id="gate-card">
+    <div class="gate-badge">🔒 专属秘密礼物</div>
+    <h2 class="gate-title" id="gate-title">致小马同学</h2>
+    <p class="gate-sub">输入你的生日 4 位数字解锁这份礼物</p>
+    <form id="gate-form" autocomplete="off">
+      <input
+        id="gate-input"
+        class="gate-input"
+        type="password"
+        inputmode="numeric"
+        maxlength="8"
+        placeholder="••••"
+        aria-label="生日密码"
+      />
+      <button type="submit" class="gate-btn">🔓 解锁打开</button>
+    </form>
+    <p class="gate-error" id="gate-error" aria-live="polite"></p>
+  </div>
+</div>
+
 
 <canvas id="fx-canvas" width="390" height="734"></canvas>
 
@@ -2339,4 +2467,46 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+
+<script>
+(function() {
+  const PASSCODE = '0102';
+  const STORAGE_KEY = 'xiaoma_bday_unlocked_2027';
+  const gate = document.getElementById('passcode-gate');
+  if (!gate) return;
+
+  try {
+    if (sessionStorage.getItem(STORAGE_KEY) === '1') {
+      gate.remove();
+      return;
+    }
+  } catch (e) {}
+
+  const card = document.getElementById('gate-card');
+  const form = document.getElementById('gate-form');
+  const input = document.getElementById('gate-input');
+  const error = document.getElementById('gate-error');
+
+  function unlock() {
+    try { sessionStorage.setItem(STORAGE_KEY, '1'); } catch (e) {}
+    gate.classList.add('unlocking');
+    setTimeout(() => gate.remove(), 420);
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const val = (input.value || '').trim();
+    if (val === PASSCODE) {
+      error.textContent = '';
+      unlock();
+    } else {
+      error.textContent = '暗号不太对哦，再想想（提示：月日 4 位数字）';
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      input.select();
+    }
+  });
+})();
+</script>
 </body></html>
