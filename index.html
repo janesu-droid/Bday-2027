@@ -2518,9 +2518,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function unlock() {
     try { sessionStorage.setItem(STORAGE_KEY, '1'); } catch (e) {}
-    if (typeof window.__startBirthdayMusic === 'function') {
-      window.__startBirthdayMusic();
-    }
     gate.classList.add('unlocking');
     setTimeout(() => gate.remove(), 420);
   }
